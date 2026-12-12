@@ -1,10 +1,8 @@
 import { useEffect, useState } from "react";
 
-// Viser bildene i bakgrunnen, ett om gangen, med myk overgang
 export default function Slideshow({ images, time }) {
   const [current, setCurrent] = useState(0);
 
-  // Bytt til neste bilde hvert "time" millisekund
   useEffect(() => {
     const timer = setInterval(() => {
       setCurrent((c) => (c + 1) % images.length);
@@ -23,7 +21,6 @@ export default function Slideshow({ images, time }) {
       ))}
       <div className="slide-shade" />
 
-      {/* Små prikker nederst som viser hvilket bilde som er aktivt */}
       <div className="dots">
         {images.map((src, i) => (
           <button

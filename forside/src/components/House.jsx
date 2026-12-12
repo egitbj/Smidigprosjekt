@@ -1,9 +1,5 @@
 import { useRef, useState } from "react";
 
-// Et 3D-hus laget med vanlig CSS (ingen 3D-bibliotek).
-// - Hold musa over: huset spinner én runde og stopper med fronten mot deg
-// - Hold inne venstre museknapp og dra: snu huset som en 3D-modell
-// - Klikk: velg prosjektet
 export default function House({ project, selected, onSelect }) {
   const [rot, setRot] = useState({ x: 0, y: 0 }); // hvor mye brukeren har dratt
   const [dragging, setDragging] = useState(false);
@@ -22,15 +18,14 @@ export default function House({ project, selected, onSelect }) {
     const dx = e.clientX - start.current.x;
     const dy = e.clientY - start.current.y;
     start.current.moved = Math.abs(dx) + Math.abs(dy);
-    // Sideveis dra = snu rundt, opp/ned = vippe (litt begrenset)
     setRot({ x: Math.max(-60, Math.min(60, -dy * 0.5)), y: dx * 0.8 });
   }
 
   function handleUp() {
     if (!dragging) return;
     setDragging(false);
-    if (start.current.moved < 6) onSelect(project.id); // det var et klikk
-    setRot({ x: 0, y: 0 }); // huset glir tilbake med fronten mot deg
+    if (start.current.moved < 6) onSelect(project.id);
+    setRot({ x: 0, y: 0 });
   }
 
   const houseStyle = {
