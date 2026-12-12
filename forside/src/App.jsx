@@ -1,5 +1,6 @@
 import { useState } from "react";
 import Header from "./components/Header";
+import ChatTest from "./ChatTest";
 import Slideshow from "./components/Slideshow";
 import SearchBar from "./components/SearchBar";
 import Projects from "./components/Projects";
@@ -11,6 +12,41 @@ export default function App() {
 
   const selectedProject = projects.find((project) => project.id === selectedId);
 
+  const [chatMessage, setChatMessage] = useState("");
+  const [chatAnswer, setChatAnswer] = useState("");
+  const [chatLoading, setChatLoading] = useState(false);
+
+  async function testChat(event) {
+    event.preventDefault();
+
+    if (!chatMessage.trim()) return;
+
+    setChatLoading(true);
+    setChatAnswer("");
+
+    try {
+      const response = await fetch("http://localhost:5000/api/chat", {
+        method: "POST",
+        headers: {
+          "Content-Type": "application/json",
+        },
+        body: JSON.stringify({ message: chatMessage }),
+      });
+
+      const data = await response.json();
+
+      if (!response.ok) {
+        throw new Error(data.error || "Noe gikk galt.");
+      }
+
+      setChatAnswer(data.answer);
+    } catch (error) {
+      setChatAnswer("Feil: " + error.message);
+    } finally {
+      setChatLoading(false);
+    }
+  }
+
   return (
     <div className="page">
       <Slideshow images={slides} time={slideTime} />
@@ -19,6 +55,45 @@ export default function App() {
 
       <main className="hero">
         <h1>Finn hjemmet ditt i et nytt prosjekt</h1>
+
+        <section
+          style={{
+            maxWidth: "600px",
+            margin: "60px auto",
+            padding: "25px",
+            background: "#f4f4f4",
+            borderRadius: "12px",
+            color: "#222",
+          }}
+        >
+          <h2>🤖 Test AI-assistenten</h2>
+
+          <form onSubmit={testChat}>
+            <input
+              type="text"
+              value={chatMessage}
+              onChange={(e) => setChatMessage(e.target.value)}
+              placeholder="Spør om våre boligprosjekter..."
+              style={{
+                width: "100%",
+                padding: "12px",
+                marginBottom: "10px",
+                boxSizing: "border-box",
+              }}
+            />
+
+            <button type="submit" disabled={chatLoading}>
+              {chatLoading ? "AI tenker..." : "Send spørsmål"}
+            </button>
+          </form>
+
+          {chatAnswer && (
+            <div style={{ marginTop: "20px" }}>
+              <strong>AI-assistenten:</strong>
+              <p>{chatAnswer}</p>
+            </div>
+          )}
+        </section>
 
         <p className="lead">
           Utforsk fem nye boligprosjekter. Snu på husene, og velg det som
